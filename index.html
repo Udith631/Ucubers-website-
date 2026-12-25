@@ -75,7 +75,7 @@ footer .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))
 <p class="mut" style="max-width:760px">U-Cubers is a Rubik’s Cube coaching initiative designed to help cubers of all skill levels discover, learn, and master the art of speedcubing.<br><br>Whether you are a complete beginner, an enthusiastic cuber, or an aspiring competitor, our coaching helps you develop your techniques, improve your solving speed, and achieve your cubing goals.</p>
 <div class="feat"><div>🧩 Beginner-friendly coaching</div><div>📈 Skill improvement</div><div>⚡ Advanced solving techniques</div><div>🏆 Competitive cubing preparation</div><div>🎯 Personalised learning</div><div>💻 Online coaching sessions</div></div></section></div>
 
-<div class="page" id="p-courses"><section><h2>Explore Our <span class="grad">Coaching</span></h2><p class="mut">Tap any card to enrol on WhatsApp. All sessions are 40 minutes.</p><div id="courses"></div></section></div>
+<div class="page" id="p-courses"><section><h2>Explore Our <span class="grad">Coaching</span></h2><p class="mut">Choose your preferred coaching duration: 40 or 60 minutes. Select a duration before enrolling.</p><div id="courses"></div></section></div>
 
 <div class="page" id="p-competitions"><section><h2>U-Cubers <span class="grad">Online Competitions</span></h2>
 <p class="mut">Get ready to challenge yourself, compete with fellow cubers, improve your personal records, and experience the excitement of cubing competitions!</p>
@@ -146,11 +146,12 @@ function art(n){let s='',m=n.match(/^(\d)x\d/);
  else s=`<circle cx="30" cy="30" r="25" fill="#8a5cff"/><text x="30" y="35" font-size="14" font-weight="800" text-anchor="middle" fill="#fff">${n.slice(0,3)}</text>`;
  return `<svg viewBox="0 0 60 60" aria-hidden="true">${s}</svg>`}
 function card(name,lvl,prices,cls,badge){const t=lvl?`${name} (${lvl})`:name;
- let pricing='';
+ let pricing='',durationControl='';
  if(prices&&prices.coming){pricing='<div class="dur">Coming Soon</div>'}
- else if(prices){pricing=`<div class="price"><s>${R(prices.actual)}</s><b>${R(prices.offer40)}</b></div><div class="dur">⏱ 40 Minutes</div><div class="price" style="margin-top:8px"><b>${R(prices.price60)}</b></div><div class="dur">⏱ 60 Minutes</div>`}
+ else if(prices){pricing=`<div class="price"><s>${R(prices.actual)}</s><b>${R(prices.offer40)}</b></div><div class="dur">40-minute session</div><div class="price" style="margin-top:8px"><b>${R(prices.price60)}</b></div><div class="dur">60-minute session</div>`;
+ durationControl=`<label class="durpick" style="display:block;margin-top:14px;font-weight:700">Choose session duration <select class="duration-choice" aria-label="Choose session duration" style="display:block;width:100%;margin-top:7px;padding:10px;border-radius:10px;background:#0d1f45;color:#fff;border:1px solid #4264a8;font:inherit"><option value="40">40 minutes — ${R(prices.offer40)}</option><option value="60">60 minutes — ${R(prices.price60)}</option></select></label>`}
  else{pricing='<div class="dur">Contact Us for pricing</div>'}
- return `<div class="card ${cls||''}" tabindex="0" data-wa="${t.replace(/"/g,'')}">${badge?`<span class="badge">${badge}</span>`:''}${art(name)}${lvl?`<span class="lvl">${lvl}</span>`:''}<h4>${name}</h4>${pricing}<div class="acts"><span class="btn">${prices&&prices.coming?'Contact Us':'Enrol Now'}</span><span class="btn e" data-em="1">✉ Email Us</span></div></div>`}
+ return `<div class="card ${cls||''}" tabindex="0" data-wa="${t.replace(/"/g,'')}" data-p40="${prices&&!prices.coming?prices.offer40:''}" data-p60="${prices&&!prices.coming?prices.price60:''}">${badge?`<span class="badge">${badge}</span>`:''}${art(name)}${lvl?`<span class="lvl">${lvl}</span>`:''}<h4>${name}</h4>${pricing}${durationControl}<div class="acts"><span class="btn">${prices&&prices.coming?'Contact Us':'Enrol Now'}</span><span class="btn e" data-em="1">✉ Email Us</span></div></div>`}
 let h='';
 GROUPS.forEach(g=>{h+=`<h3 class="sub">${g.title}</h3>`;g.events.forEach(e=>{h+=`<h4 style="margin-top:18px">${e}</h4><div class="grid">`+LEVELS.map((l,i)=>card(e,l,g.prices[i],i===0?'xmas':'',i===0?'CHRISTMAS SPECIAL OFFER':'')).join('')+'</div>'})});
 h+=`<h3 class="sub">C. FTO Coaching</h3><p style="margin-top:8px"><span class="chip">FTO Coaching</span></p><div class="grid">${FTO.levels.map(x=>card(FTO.name,x.level,x,'fto',x.coming?'COMING SOON':(x.level==='Beginner'?'NEW WCA EVENT':''))).join('')}</div>`;
@@ -159,7 +160,7 @@ document.getElementById('courses').innerHTML=h;
 const names=[];GROUPS.forEach(g=>g.events.forEach(e=>names.push(e)));names.push('FTO',...MORE);
 document.getElementById('sel').innerHTML+=names.map(n=>`<option>${n}</option>`).join('');
 const MAIL='ucubersworld@gmail.com',mail=(s,b)=>`mailto:${MAIL}?subject=${encodeURIComponent(s)}&body=${encodeURIComponent(b)}`;
-document.getElementById('courses').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const t=c.dataset.wa;if(e.target.closest('[data-em]'))ask('Enquiry: '+t+' coaching',msg(t));else window.open(wa(msg(t)),'_blank','noopener')});
+document.getElementById('courses').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;if(e.target.closest('select'))return;const t=c.dataset.wa;if(e.target.closest('[data-em]')){ask('Enquiry: '+t+' coaching',msg(t));return}if(c.dataset.p40){const d=c.querySelector('.duration-choice')?.value||'40';const price=d==='60'?c.dataset.p60:c.dataset.p40;const body=`Hello U-Cubers! I am interested in joining your ${t} coaching. I would like a ${d}-minute session at ₹${Number(price).toLocaleString('en-IN')}. Please share the enrolment details.`;window.open(wa(body),'_blank','noopener')}else{window.open(wa(msg(t)),'_blank','noopener')}});
 const mm=document.getElementById('mm');
 function ask(s,b){const m3=document.getElementById('m3');document.getElementById('m1').href=`https://mail.google.com/mail/?view=cm&fs=1&to=${MAIL}&su=${encodeURIComponent(s)}&body=${encodeURIComponent(b)}`;document.getElementById('m2').href=`mailto:${MAIL}?subject=${encodeURIComponent(s)}&body=${encodeURIComponent(b)}`;m3.textContent='Copy message';m3.onclick=()=>{const t=`To: ${MAIL}\nSubject: ${s}\n\n${b}`;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>m3.textContent='Copied!',()=>m3.textContent='Copy blocked. Email us at '+MAIL)};mm.classList.add('on')}
 mm.addEventListener('click',e=>{if(e.target===mm||e.target.dataset.x)mm.classList.remove('on')});
