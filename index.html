@@ -100,13 +100,38 @@ footer .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))
 /* ===== EDIT HERE: contact, prices, competitions, socials ===== */
 const WA='919746588860';
 const GROUPS=[
- {title:'A. Standard Speedcubing Courses',events:['3x3 Cube','2x2 Cube','Pyraminx'],prices:[[600,399],[750,556],[1000,749]],xmas:true},
- {title:'B. Blindfolded & One-Handed Courses',events:['3x3 Blindfolded (3BLD)','3x3 One-Handed (3x3 OH)'],prices:[[600,499],[800,699],[1200,799]]}];
+ {title:'A. Standard Speedcubing Courses',events:['3x3 Cube','2x2 Cube','Pyraminx'],prices:[{actual:600,offer40:399,price60:599},{actual:750,offer40:566,price60:650},{actual:1000,offer40:749,price60:849}]},
+ {title:'B. Blindfolded & One-Handed Courses',events:['3x3 Blindfolded (3BLD)','3x3 One-Handed (3x3 OH)'],prices:[{actual:600,offer40:499,price60:749},{actual:800,offer40:699,price60:849},{actual:1200,offer40:799,price60:949}]}
+];
+
 const LEVELS=['Beginner','Intermediate','Advanced'];
-const FTO={name:'FTO – Face-Turning Octahedron',level:'Beginner',orig:700,offer:599};
-const MORE=['4x4 Cube','5x5 Cube','6x6 Cube','7x7 Cube','Clock','Square-1','FMC (Fewest Moves Challenge)','MLD (Multi-Blind)'];
+const FTO={name:'FTO – Face-Turning Octahedron',levels:[{level:'Beginner',actual:700,offer40:599,price60:799},{level:'Intermediate',coming:true},{level:'Advanced',coming:true}]};
+const MORE=['4x4 Cube','5x5 Cube','6x6 Cube','7x7 Cube','Skewb','Clock','Square-1','FMC (Fewest Moves Challenge)','Multi-Blind'];
 /* Competitions: add/remove objects. poster = image data-URI or hosted URL ('' for placeholder). link '' = register via WhatsApp */
-const COMPS=[{name:'Next U-Cubers Online Competition',poster:'',regOpen:'To be announced',deadline:'To be announced',date:'To be announced',events:'To be announced',rules:'Rules will be shared with the announcement.',link:''}];
+const COMPS=[{
+ name:'UCubers CRISTA Open 2027',
+ poster:'crista-open-2027.webp',
+ regOpen:'Registration fee: ₹299 for any single event; ₹399 for all five events.',
+ deadline:'To be announced',
+ date:'January 16–17, 2027 (Saturday & Sunday)',
+ events:'3x3, 2x2, Pyraminx, 3x3 One-Handed and 2x2 One-Handed',
+ rules:'Online competition. Event schedules are shown below. Contact U-Cubers for registration and competition rules.',
+ link:'',
+ schedule:[
+  ['January 16','7:30 PM – 8:15 PM','3x3'],
+  ['January 16','8:30 PM – 9:15 PM','Pyraminx'],
+  ['January 17','12:00 PM – 12:45 PM','2x2 One-Handed'],
+  ['January 17','1:00 PM – 1:45 PM','2x2'],
+  ['January 17','2:00 PM – 2:45 PM','3x3 One-Handed']
+ ],
+ fees:[['3x3 only','₹299'],['2x2 only','₹299'],['Pyraminx only','₹299'],['2x2 One-Handed only','₹299'],['3x3 One-Handed only','₹299'],['All five events','₹399']],
+ prizes:[
+  ['3x3','₹1,000 cash + e-certificate + 25% coaching discount','E-certificate + 10% discount','E-certificate + 5% discount'],
+  ['2x2','₹200 cash + e-certificate + 25% coaching discount','E-certificate + 10% discount','E-certificate + 5% discount'],
+  ['Pyraminx','₹150 cash + e-certificate + 25% coaching discount','E-certificate + 10% discount','E-certificate + 5% discount'],
+  ['One-Handed events','E-certificate + 25% coaching discount','E-certificate + 10% discount','E-certificate + 5% discount']
+ ]
+}];
 const SOCIAL=[['Instagram','#'],['YouTube','#'],['Facebook','#']];
 /* ============================================================ */
 const wa=t=>`https://wa.me/${WA}?text=`+encodeURIComponent(t);
@@ -120,13 +145,16 @@ function art(n){let s='',m=n.match(/^(\d)x\d/);
  else if(/Square/.test(n))s='<rect x="6" y="6" width="48" height="22" rx="4" fill="#ffd500"/><rect x="6" y="32" width="48" height="22" rx="4" fill="#e11d48"/>';
  else s=`<circle cx="30" cy="30" r="25" fill="#8a5cff"/><text x="30" y="35" font-size="14" font-weight="800" text-anchor="middle" fill="#fff">${n.slice(0,3)}</text>`;
  return `<svg viewBox="0 0 60 60" aria-hidden="true">${s}</svg>`}
-function card(name,lvl,o,p,cls,badge){const t=lvl?`${name} (${lvl})`:name;
- return `<div class="card ${cls||''}" tabindex="0" data-wa="${t.replace(/"/g,'')}">${badge?`<span class="badge">${badge}</span>`:''}${art(name)}${lvl?`<span class="lvl">${lvl}</span>`:''}<h4>${name}</h4>
- ${o?`<div class="price"><s>${R(o)}</s><b>${R(p)}</b></div><div class="dur">⏱ 40 Minutes</div><div class="acts"><span class="btn">Enrol Now</span><span class="btn e" data-em="1">✉ Email Us</span></div>`:`<div class="dur">Price on request</div><div class="acts"><span class="btn o">Contact Us for Details</span><span class="btn e" data-em="1">✉ Email Us</span></div>`}</div>`}
+function card(name,lvl,prices,cls,badge){const t=lvl?`${name} (${lvl})`:name;
+ let pricing='';
+ if(prices&&prices.coming){pricing='<div class="dur">Coming Soon</div>'}
+ else if(prices){pricing=`<div class="price"><s>${R(prices.actual)}</s><b>${R(prices.offer40)}</b></div><div class="dur">⏱ 40 Minutes</div><div class="price" style="margin-top:8px"><b>${R(prices.price60)}</b></div><div class="dur">⏱ 60 Minutes</div>`}
+ else{pricing='<div class="dur">Contact Us for pricing</div>'}
+ return `<div class="card ${cls||''}" tabindex="0" data-wa="${t.replace(/"/g,'')}">${badge?`<span class="badge">${badge}</span>`:''}${art(name)}${lvl?`<span class="lvl">${lvl}</span>`:''}<h4>${name}</h4>${pricing}<div class="acts"><span class="btn">${prices&&prices.coming?'Contact Us':'Enrol Now'}</span><span class="btn e" data-em="1">✉ Email Us</span></div></div>`}
 let h='';
-GROUPS.forEach(g=>{h+=`<h3 class="sub">${g.title}</h3>`;g.events.forEach(e=>{h+=`<h4 style="margin-top:18px">${e}</h4><div class="grid">`+LEVELS.map((l,i)=>card(e,l,g.prices[i][0],g.prices[i][1],g.xmas&&i==0?'xmas':'',g.xmas&&i==0?'CHRISTMAS SPECIAL OFFER':'')).join('')+'</div>'})});
-h+=`<h3 class="sub">C. FTO Coaching</h3><p style="margin-top:8px"><span class="chip">Upcoming WCA Event – January</span></p><div class="grid">${card(FTO.name,FTO.level,FTO.orig,FTO.offer,'fto','NEW WCA EVENT')}</div>`;
-h+=`<h3 class="sub">D. Explore More Events</h3><div class="grid">${MORE.map(e=>card(e,'',0,0)).join('')}</div>`;
+GROUPS.forEach(g=>{h+=`<h3 class="sub">${g.title}</h3>`;g.events.forEach(e=>{h+=`<h4 style="margin-top:18px">${e}</h4><div class="grid">`+LEVELS.map((l,i)=>card(e,l,g.prices[i],i===0?'xmas':'',i===0?'CHRISTMAS SPECIAL OFFER':'')).join('')+'</div>'})});
+h+=`<h3 class="sub">C. FTO Coaching</h3><p style="margin-top:8px"><span class="chip">FTO Coaching</span></p><div class="grid">${FTO.levels.map(x=>card(FTO.name,x.level,x,'fto',x.coming?'COMING SOON':(x.level==='Beginner'?'NEW WCA EVENT':''))).join('')}</div>`;
+h+=`<h3 class="sub">D. Explore More Events</h3><div class="grid">${MORE.map(e=>card(e,'',null)).join('')}</div>`;
 document.getElementById('courses').innerHTML=h;
 const names=[];GROUPS.forEach(g=>g.events.forEach(e=>names.push(e)));names.push('FTO',...MORE);
 document.getElementById('sel').innerHTML+=names.map(n=>`<option>${n}</option>`).join('');
@@ -141,7 +169,11 @@ document.getElementById('fe').addEventListener('click',()=>{const f=document.get
 document.getElementById('courses').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.wa)e.target.click()});
 document.querySelectorAll('.wl').forEach(a=>{a.href=wa('Hello U-Cubers! I would like to know more about your coaching and competitions.');a.target='_blank'});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-document.getElementById('comps').innerHTML=COMPS.map(c=>`<div class="comp"><div class="poster">${c.poster?`<img src="${esc(c.poster)}" alt="${esc(c.name)} poster" loading="lazy">`:'<div><div style="font-size:3rem">🏆</div><b>Poster coming soon</b></div>'}</div><div><h3>${esc(c.name)}</h3><dl><dt>Registration opens</dt><dd>${esc(c.regOpen)}</dd><dt>Registration deadline</dt><dd>${esc(c.deadline)}</dd><dt>Competition date</dt><dd>${esc(c.date)}</dd><dt>Events</dt><dd>${esc(c.events)}</dd><dt>Rules</dt><dd>${esc(c.rules)}</dd></dl><a class="btn" target="_blank" rel="noopener" href="${c.link?esc(c.link):wa('Hello U-Cubers! I would like to register for '+c.name+'.')}">Register Now</a> <a class="btn e" target="_blank" rel="noopener" href="#" data-ce="${esc(c.name)}">✉ Email Us</a></div></div>`).join('')||'<p class="mut">New competitions coming soon!</p>';
+document.getElementById('comps').innerHTML=COMPS.map(c=>`<div class="comp"><div class="poster">${c.poster?`<img src="${esc(c.poster)}" alt="${esc(c.name)} poster" loading="lazy">`:'<div><div style="font-size:3rem">🏆</div><b>Poster coming soon</b></div>'}</div><div><h3>${esc(c.name)}</h3><dl><dt>Registration</dt><dd>${esc(c.regOpen)}</dd><dt>Registration deadline</dt><dd>${esc(c.deadline)}</dd><dt>Competition date</dt><dd>${esc(c.date)}</dd><dt>Events</dt><dd>${esc(c.events)}</dd><dt>Format</dt><dd>${esc(c.rules)}</dd></dl>
+<h4 style="margin:20px 0 10px">Event Schedule (IST)</h4><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:420px"><thead><tr><th style="text-align:left;padding:9px;border-bottom:1px solid var(--line)">Date</th><th style="text-align:left;padding:9px;border-bottom:1px solid var(--line)">Time</th><th style="text-align:left;padding:9px;border-bottom:1px solid var(--line)">Event</th></tr></thead><tbody>${c.schedule.map(s=>`<tr>${s.map(v=>`<td style="padding:9px;border-bottom:1px solid var(--line)">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+<h4 style="margin:20px 0 10px">Entry Fee</h4><div class="grid">${c.fees.map(f=>`<div class="card"><h4>${esc(f[0])}</h4><b style="font-size:1.5rem;color:var(--blue)">${esc(f[1])}</b></div>`).join('')}</div>
+<h4 style="margin:20px 0 10px">Prizes</h4><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:620px"><thead><tr><th style="text-align:left;padding:9px;border-bottom:1px solid var(--line)">Event</th><th style="text-align:left;padding:9px;border-bottom:1px solid var(--line)">1st Place</th><th style="text-align:left;padding:9px;border-bottom:1px solid var(--line)">2nd Place</th><th style="text-align:left;padding:9px;border-bottom:1px solid var(--line)">3rd Place</th></tr></thead><tbody>${c.prizes.map(p=>`<tr>${p.map(v=>`<td style="padding:9px;border-bottom:1px solid var(--line)">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+<p style="margin-top:16px"><a class="btn" target="_blank" rel="noopener" href="${c.link?esc(c.link):wa('Hello U-Cubers! I would like to register for '+c.name+'.')}">Register Now</a> <a class="btn e" target="_blank" rel="noopener" href="#" data-ce="${esc(c.name)}">✉ Email Us</a></p></div></div>`).join('')||'<p class="mut">New competitions coming soon!</p>';
 document.getElementById('soc').innerHTML=SOCIAL.map(s=>`<a href="${s[1]}">${s[0]}</a>`).join('');
 const cube=document.getElementById('cube'),T=['translateZ(110px)','rotateY(180deg) translateZ(110px)','rotateY(90deg) translateZ(110px)','rotateY(-90deg) translateZ(110px)','rotateX(90deg) translateZ(110px)','rotateX(-90deg) translateZ(110px)'];
 T.forEach((t,f)=>{const d=document.createElement('div');d.className='face';d.style.transform=t;for(let i=0;i<9;i++){const x=document.createElement('i');x.style.background=C[Math.random()<.7?f:Math.floor(Math.random()*6)];d.appendChild(x)}cube.appendChild(d)});
