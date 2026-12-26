@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>U-Cubers Admin</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px; min-height: 100vh;
+      background: #101827; color: white;
+      font-family: Arial, sans-serif;
+      display: grid; place-items: center;
+    }
+    .panel {
+      width: 100%; max-width: 420px; padding: 28px;
+      background: #1c293b; border: 1px solid #35445a;
+      border-radius: 18px;
+    }
+    h1 { margin-top: 0; }
+    p { color: #b8c5d6; line-height: 1.5; }
+    input, button {
+      width: 100%; padding: 14px; margin-top: 12px;
+      border-radius: 9px; font-size: 16px;
+    }
+    input {
+      background: #101827; color: white;
+      border: 1px solid #526176;
+    }
+    button {
+      border: 0; background: #16a36a;
+      color: white; font-weight: bold;
+    }
+    button:disabled { opacity: .6; }
+    #message { min-height: 24px; color: #ffd18a; }
+    #dashboard { display: none; }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <section id="login">
+      <h1>U-Cubers Admin</h1>
+      <p>Sign in with your authorised administrator account.</p>
+      <form id="loginForm">
+        <input id="email" type="email" placeholder="Admin email" required>
+        <input id="password" type="password" placeholder="Password" required>
+        <button id="loginButton" type="submit">Sign In</button>
+      </form>
+      <p id="message" role="status"></p>
+    </section>
+
+    <section id="dashboard">
+      <h1>Welcome, Admin!</h1>
+      <p>You are signed in to the U-Cubers administration area.</p>
+      <p id="adminEmail"></p>
+      <button id="logoutButton">Sign Out</button>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://dmhusrivonpmkdvjgbwn.supabase.co";
+    const SUPABASE_KEY = sb_publishable_5cK-e6zBUwQJ2Whuz5kxsA_VqSi0wLa
+
+    const db = window.supabase.createClient(
+      SUPABASE_URL, SUPABASE_KEY
+    );
+
+    const login = document.getElementById("login");
+    const dashboard = document.getElementById("dashboard");
+    const message = document.getElementById("message");
+
+    async function showAdmin(user) {
+      const { data, error } = await db
+        .from("admin_users")
+        .select("user_id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (error || !data) {
+        await db.auth.signOut();
+        message.textContent = "This account is not authorised as an admin.";
+        return;
+      }
+
+      login.style.display = "none";
+      dashboard.style.display = "block";
+      document.getElementById("adminEmail").textContent = user.email;
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      message.textContent = "Signing in...";
+      document.getElementById("loginButton").disabled = true;
+
+      const { data, error } = await db.auth.signInWithPassword({
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value
+      });
+
+      document.getElementById("loginButton").disabled = false;
+
+      if (error) {
+        message.textContent = error.message;
+        return;
+      }
+
+      await showAdmin(data.user);
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      await db.auth.signOut();
+      dashboard.style.display = "none";
+      login.style.display = "block";
+      message.textContent = "Signed out.";
+    });
+
+    db.auth.getSession().then(({ data }) => {
+      if (data.session) showAdmin(data.session.user);
+    });
+  </script>
+</body>
+</html>
