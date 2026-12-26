@@ -67,11 +67,43 @@
 </div>
 
     <section id="dashboard">
-      <h1>Welcome, Admin!</h1>
-      <p>You are signed in to the U-Cubers administration area.</p>
-      <p id="adminEmail"></p>
-      <button id="logoutButton">Sign Out</button>
-    </section>
+  <h1>U-Cubers Admin Dashboard</h1>
+  <p>Welcome, Admin!</p>
+  <p id="adminEmail"></p>
+
+  <button id="logoutButton">Sign Out</button>
+
+  <hr>
+
+  <h2>Dashboard Menu</h2>
+
+  <button id="coursesTab" type="button">Manage Courses</button>
+  <button id="competitionsTab" type="button">Manage Competitions</button>
+  <button id="postersTab" type="button">Manage Posters</button>
+
+  <hr>
+
+  <div id="coursesPanel">
+    <h2>Manage Coaching Courses</h2>
+    <p>Add, edit and update course details and prices.</p>
+    <div id="coursesList"></div>
+  </div>
+
+  <div id="competitionsPanel">
+    <h2>Manage Competitions</h2>
+    <p>Update competition dates, events and registration details.</p>
+    <div id="competitionsList"></div>
+  </div>
+
+  <div id="postersPanel">
+    <h2>Manage Competition Posters</h2>
+    <input id="posterFile" type="file" accept="image/*">
+    <button id="uploadPosterButton" type="button">Upload Poster</button>
+    <p id="posterMessage"></p>
+  </div>
+</section>
+
+    
   </main>
 
   <script>
@@ -183,7 +215,128 @@ db.auth.onAuthStateChange((event, session) => {
   }
 });
     
-    
+// U-CUBERS DASHBOARD FUNCTIONS
+
+const coursesPanel = document.getElementById("coursesPanel");
+const competitionsPanel = document.getElementById("competitionsPanel");
+const postersPanel = document.getElementById("postersPanel");
+
+function showDashboardPanel(panel) {
+  coursesPanel.style.display = panel === "courses" ? "block" : "none";
+  competitionsPanel.style.display = panel === "competitions" ? "block" : "none";
+  postersPanel.style.display = panel === "posters" ? "block" : "none";
+}
+
+document.getElementById("coursesTab").addEventListener("click", async () => {
+  showDashboardPanel("courses");
+  await loadCourses();
+});
+
+document.getElementById("competitionsTab").addEventListener("click", async () => {
+  showDashboardPanel("competitions");
+  await loadCompetitions();
+});
+
+document.getElementById("postersTab").addEventListener("click", () => {
+  showDashboardPanel("posters");
+});
+
+async function loadCourses() {
+  const list = document.getElementById("coursesList");
+  list.textContent = "Loading courses...";
+
+  const { data, error } = await db
+    .from("courses")
+    .select("*")
+    .order("name");
+
+  if (error) {
+    list.textContent = "Error: " + error.message;
+    return;
+  }
+
+  list.replaceChildren();
+
+  data.forEach(course => {
+    const item = document.createElement("p");
+    item.textContent =
+      course.name + " | " +
+      course.duration_minutes + " minutes | ₹" +
+      course.price + " | " +
+      (course.is_active ? "Active" : "Inactive");
+
+    list.appendChild(item);
+  });
+
+  if (data.length === 0) {
+    list.textContent = "No courses found.";
+  }
+}
+
+async function loadCompetitions() {
+  const list = document.getElementById("competitionsList");
+  list.textContent = "Loading competitions...";
+
+  const { data, error } = await db
+    .from("competitions")
+    .select("*")
+    .order("competition_date", { ascending: false });
+
+  if (error) {
+    list.textContent = "Error: " + error.message;
+    return;
+  }
+
+  list.replaceChildren();
+
+  data.forEach(competition => {
+    const item = document.createElement("p");
+    item.textContent =
+      competition.name + " | " +
+      (competition.competition_date || "Date not set") +
+      " | " + competition.status;
+
+    list.appendChild(item);
+  });
+
+  if (data.length === 0) {
+    list.textContent = "No competitions found.";
+  }
+}
+
+document.getElementById("uploadPosterButton")
+  .addEventListener("click", async () => {
+    const file = document.getElementById("posterFile").files[0];
+    const status = document.getElementById("posterMessage");
+
+    if (!file) {
+      status.textContent = "Please select a poster first.";
+      return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+      status.textContent = "Please select an image file.";
+      return;
+    }
+
+    status.textContent = "Uploading poster...";
+
+    const filePath = crypto.randomUUID() + "-" + file.name;
+
+    const { error } = await db.storage
+      .from("competition-posters")
+      .upload(filePath, file);
+
+    if (error) {
+      status.textContent = "Upload failed: " + error.message;
+      return;
+    }
+
+    status.textContent = "Poster uploaded successfully!";
+  });
+
+showDashboardPanel("courses");
+loadCourses();
     
     
   </script>
