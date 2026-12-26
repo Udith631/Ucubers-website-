@@ -48,8 +48,23 @@
         <input id="password" type="password" placeholder="Password" required>
         <button id="loginButton" type="submit">Sign In</button>
       </form>
+      <button id="forgotPasswordButton" type="button">
+  Forgot Password?
+      </button>
       <p id="message" role="status"></p>
     </section>
+    <div id="resetPasswordForm" style="display:none;">
+  <h2>Set New Password</h2>
+  <input
+    id="newPassword"
+    type="password"
+    placeholder="Enter new password"
+    required
+  >
+  <button id="updatePasswordButton" type="button">
+    Update Password
+  </button>
+</div>
 
     <section id="dashboard">
       <h1>Welcome, Admin!</h1>
@@ -70,6 +85,48 @@
     const login = document.getElementById("login");
     const dashboard = document.getElementById("dashboard");
     const message = document.getElementById("message");
+    document.getElementById("forgotPasswordButton").addEventListener("click", async () => {
+  const email = document.getElementById("email").value.trim();
+
+  if (!email) {
+    message.textContent = "Please enter your admin email first.";
+    return;
+  }
+
+  message.textContent = "Sending recovery email...";
+
+  const { error } = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + "/admin/"
+  });
+
+  message.textContent = error
+    ? error.message
+    : "Recovery email sent. Please check your inbox.";
+});
+
+document.getElementById("updatePasswordButton").addEventListener("click", async () => {
+  const newPassword = document.getElementById("newPassword").value;
+
+  if (newPassword.length < 8) {
+    message.textContent = "Password must be at least 8 characters.";
+    return;
+  }
+
+  const { error } = await db.auth.updateUser({
+    password: newPassword
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = "Password updated successfully. Please sign in.";
+
+  document.getElementById("resetPasswordForm").style.display = "none";
+  login.style.display = "block";
+  document.getElementById("password").value = "";
+});
 
     async function showAdmin(user) {
       const { data, error } = await db
@@ -115,10 +172,20 @@
       login.style.display = "block";
       message.textContent = "Signed out.";
     });
-
-    db.auth.getSession().then(({ data }) => {
-      if (data.session) showAdmin(data.session.user);
-    });
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    login.style.display = "none";
+    dashboard.style.display = "none";
+    document.getElementById("resetPasswordForm").style.display = "block";
+  } else if (session) {
+    document.getElementById("resetPasswordForm").style.display = "none";
+    showAdmin(session.user);
+  }
+});
+    
+    
+    
+    
   </script>
 </body>
 </html>
