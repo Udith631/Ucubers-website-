@@ -169,14 +169,23 @@
 
   message.textContent = "Sending recovery email...";
 
-  const { error } = await db.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin + "/admin/"
-  });
+  try {
+    const { error } = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + "/admin/"
+    });
 
-  message.textContent = error
-    ? error.message
-    : "Recovery email sent. Please check your inbox.";
-});
+    if (error) {
+      message.textContent = "Error: " + error.message;
+      return;
+    }
+
+    message.textContent = "Recovery email sent. Check your inbox and spam folder.";
+  } catch (err) {
+    message.textContent = "Unexpected error: " + err.message;
+  }
+
+
+  
 
 document.getElementById("updatePasswordButton").addEventListener("click", async () => {
   const newPassword = document.getElementById("newPassword").value;
